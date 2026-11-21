@@ -35,7 +35,11 @@ language plpgsql
 as $$
 begin
   new.server_updated_at := now();
-  new.user_id := auth.uid();   -- a user can never write a row for someone else
+  -- Signed-in app users always write as themselves (RLS also checks this), so a user can
+  -- never write a row for someone else. Trusted server-side tools that have no app login
+  -- (the Supabase admin connection, e.g. Claude via the Supabase connector) keep the
+  -- user_id they set explicitly. Anonymous visitors have no table access at all.
+  new.user_id := coalesce(auth.uid(), new.user_id);
   return new;
 end;
 $$;
