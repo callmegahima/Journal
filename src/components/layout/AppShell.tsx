@@ -9,6 +9,7 @@ import {
   Calculator,
   Gauge,
   ClipboardList,
+  Download,
   LayoutDashboard,
   Lock,
   LogOut,
@@ -35,6 +36,7 @@ import { useUsdRate } from '@/lib/fx'
 import { useIsAdmin } from '@/lib/admin'
 import { usePendingSignups } from '@/lib/approval'
 import { useToast } from '@/store/ToastContext'
+import { isInstalledApp, promptInstall } from '@/lib/install'
 
 const LOCAL_CURRENCY = 'RWF'
 
@@ -99,6 +101,14 @@ function SidebarContent({
   const isAdmin = useIsAdmin()
   const { settings, trades } = data
   const navigate = useNavigate()
+  const { toast } = useToast()
+  const installApp = async () => {
+    if (await promptInstall()) return
+    toast(
+      'Your browser has not offered to install yet. Check your apps for "My Journal". If it is not there, open this site in Chrome, wait a few seconds and tap Install app again.',
+      'info',
+    )
+  }
   const risk = useMemo(
     () => computeRiskStatus(trades, settings, settings.timezone),
     [trades, settings],
@@ -207,6 +217,16 @@ function SidebarContent({
                 </span>
               ) : null}
             </NavLink>
+          ) : null}
+          {!isInstalledApp() ? (
+            <button
+              type="button"
+              onClick={() => void installApp()}
+              className="group mt-0.5 flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-[12px] font-medium text-muted transition hover:bg-panel/80 hover:text-fg"
+            >
+              <Download size={15} className="shrink-0 text-dim group-hover:text-muted" />
+              Install app
+            </button>
           ) : null}
         </div>
 
