@@ -1,3 +1,4 @@
+import { isAndroidApp } from '@/lib/install'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck, UserPlus } from 'lucide-react'
 import { LogoMark } from '@/components/Logo'
@@ -308,28 +309,37 @@ export function AuthScreens() {
 
         {mode === 'signin' || mode === 'signup' ? (
           <div className="mb-4 space-y-3">
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              disabled={busy}
-              onClick={() => void run(signInWithGoogle)}
-            >
-              <GoogleLogo /> Continue with Google
-            </Button>
-            {mode === 'signup' ? (
-              <p className="text-center text-[10px] leading-relaxed text-dim">
-                By continuing with Google you accept the{' '}
-                <button
-                  type="button"
-                  onClick={() => go('privacy')}
-                  className="font-medium text-accent-2 hover:underline"
-                >
-                  privacy notice
-                </button>
-                .
+            {isAndroidApp ? (
+              <p className="text-center text-[11px] leading-relaxed text-dim">
+                Google sign-in works on the website only. Here, use your email and password. No
+                password yet? Use “Forgot password”.
               </p>
-            ) : null}
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  disabled={busy}
+                  onClick={() => void run(signInWithGoogle)}
+                >
+                  <GoogleLogo /> Continue with Google
+                </Button>
+                {mode === 'signup' ? (
+                  <p className="text-center text-[10px] leading-relaxed text-dim">
+                    By continuing with Google you accept the{' '}
+                    <button
+                      type="button"
+                      onClick={() => go('privacy')}
+                      className="font-medium text-accent-2 hover:underline"
+                    >
+                      privacy notice
+                    </button>
+                    .
+                  </p>
+                ) : null}
+              </>
+            )}
             <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-dim">
               <span className="h-px flex-1 bg-line" />
               or with email

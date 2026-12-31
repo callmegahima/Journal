@@ -36,7 +36,7 @@ import { useUsdRate } from '@/lib/fx'
 import { useIsAdmin } from '@/lib/admin'
 import { usePendingSignups } from '@/lib/approval'
 import { useToast } from '@/store/ToastContext'
-import { isInstalledApp, promptInstall } from '@/lib/install'
+import { isAndroidApp, isInstalledApp, promptInstall } from '@/lib/install'
 
 const LOCAL_CURRENCY = 'RWF'
 
@@ -218,7 +218,7 @@ function SidebarContent({
               ) : null}
             </NavLink>
           ) : null}
-          {!isInstalledApp() ? (
+          {!isInstalledApp() && !isAndroidApp ? (
             <button
               type="button"
               onClick={() => void installApp()}

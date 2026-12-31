@@ -29,3 +29,6 @@ export async function promptInstall(): Promise<boolean> {
   await event.prompt()
   return true
 }
+
+/** True inside the Android (APK) build. */
+export const isAndroidApp = 'Capacitor' in window

@@ -27,6 +27,8 @@ export const supabase: SupabaseClient | null = cloudConfigured
 
 /** Where email links (confirm sign-up, reset password) send people back to. */
 export function appUrl(): string {
+  // Email links open in the phone's browser, so the Android app must point them at the website.
+  if ('Capacitor' in window) return 'https://mytradingjournal-app.netlify.app/'
   return `${window.location.origin}${window.location.pathname}`
 }
 

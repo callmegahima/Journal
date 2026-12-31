@@ -1,0 +1,62 @@
+name: Build Android app (APK)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/android.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      - name: Create the Android project
+        run: |
+          npm install --no-save @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
+          npx cap init "My Journal" app.netlify.mytradingjournal --web-dir dist
+          npx cap add android
+      - name: Use the journal icon
+        run: |
+          sudo apt-get install -y imagemagick >/dev/null
+          res=android/app/src/main/res
+          rm -rf $res/mipmap-anydpi-v26
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            dir=$res/mipmap-${pair%:*}
+            size=${pair#*:}
+            convert public/icon-512.png -resize ${size}x${size} $dir/ic_launcher.png
+            cp $dir/ic_launcher.png $dir/ic_launcher_round.png
+          done
+          find $res -name splash.png | while read -r file; do
+            size=$(identify -format '%wx%h' "$file")
+            convert -size "$size" 'xc:#0B1120' \( public/icon-512.png -resize 160x160 \) -gravity center -composite "$file"
+          done
+      - name: Build the APK
+        run: |
+          cd android
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../MyJournal.apk
+      - name: Publish the download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-${{ github.run_number }}" MyJournal.apk \
+            --target "${{ github.sha }}" \
+            --title "My Journal for Android (build ${{ github.run_number }})" \
+            --notes "Download MyJournal.apk on your Android phone and open it to install."
